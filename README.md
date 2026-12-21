@@ -10,3 +10,5 @@ Do not edit these files by hand. They are built in the tidepool repository
 with `npm run approval-page -- <folder>`, from `packages/core/approval-page`.
 `404.html` is the same page, because the page is reached at
 `/<project reference>/consent`, which is no file here.
+
+Served with GitHub Pages from the main branch, root folder.
