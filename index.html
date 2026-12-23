@@ -22,7 +22,7 @@
       p { margin: 0 0 16px; color: #a8a8ad; }
       strong { color: #e6e6e8; font-weight: 600; }
       .buttons { display: flex; gap: 8px; }
-      button {
+      button, a.button {
         font: inherit;
         padding: 8px 16px;
         border-radius: 6px;
@@ -31,8 +31,42 @@
         color: #e6e6e8;
         cursor: pointer;
       }
-      button.primary { background: #e6e6e8; color: #111214; border-color: #e6e6e8; }
+      a.button { display: inline-block; text-decoration: none; }
+      button.primary, a.button.primary { background: #e6e6e8; color: #111214; border-color: #e6e6e8; }
     </style>
+  </head>
+  <body>
+    <main>
+      <section id="loading"><p>Loading…</p></section>
+      <section id="sign-in" hidden>
+        <h1>Sign in to Tidepool</h1>
+        <p>Sign in with the GitHub account you use in Tidepool, and then choose whether to connect.</p>
+        <div class="buttons"><button id="sign-in-button" class="primary" type="button">Sign in with GitHub</button></div>
+      </section>
+      <section id="ask" hidden>
+        <h1>Allow <span id="client-name"></span> to use your Tidepool?</h1>
+        <p>It will read and change your team's issues as <strong id="email"></strong>, under the same rules as the app, and it returns to <strong id="return-host"></strong>.</p>
+        <div class="buttons">
+          <button id="allow-button" class="primary" type="button">Allow</button>
+          <button id="deny-button" type="button">Deny</button>
+        </div>
+      </section>
+      <section id="leaving" hidden><p>Going back…</p></section>
+      <section id="problem" hidden>
+        <h1>This connection can't go on</h1>
+        <p id="problem-text"></p>
+      </section>
+      <section id="open" hidden>
+        <h1>Open in Tidepool</h1>
+        <p>This link opens in the Tidepool app on an iPhone.</p>
+        <div class="buttons"><a id="open-button" class="button primary">Open in Tidepool</a></div>
+      </section>
+      <section id="open-incomplete" hidden>
+        <h1>This link is not complete</h1>
+        <p>It names no issue or project that Tidepool can open. Ask for the link again.</p>
+      </section>
+    </main>
+    <script>(function(){var e=/^[A-Z]{1,10}-[0-9]+$/,t=/^[A-Za-z0-9-]{1,64}$/;function n(n){let r=new URL(`https://cedar-and-nails.github.io/tidepool-approval`).pathname+`/open`;if(n!==r&&!n.startsWith(`${r}/`))return null;let[i,a,...o]=n.slice(r.length+1).split(`/`);if(a!==void 0&&o.length===0){if(i===`issue`&&e.test(a))return{kind:`open`,address:`tidepool://issue/${a}`};if(i===`project`&&t.test(a))return{kind:`open`,address:`tidepool://project/${a}`}}return{kind:`incomplete`}}function r(e){let t=document.getElementById(e);if(t===null)throw Error(`The page has no #${e}.`);return t}function i(e){document.title=`Open in Tidepool`,r(`loading`).hidden=!0,e.kind===`incomplete`?r(`open-incomplete`).hidden=!1:(r(`open-button`).setAttribute(`href`,e.address),r(`open`).hidden=!1,window.location.assign(e.address))}var a=n(window.location.pathname);a!==null&&i(a)})();</script>
     <script type="module">// node_modules/@supabase/supabase-js/dist/tracingRegistry.mjs
 var e = Symbol.for("@supabase/supabase-js.traceContextExtractor");
 function t() {
@@ -8200,9 +8234,27 @@ function wa() {
 	return n ? parseInt(n[1], 10) <= 20 : !1;
 }
 wa() && console.warn("⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715");
+// packages/core/src/app-links.ts
+var Ta = "https://cedar-and-nails.github.io/tidepool-approval", Ea = /^[A-Z]{1,10}-[0-9]+$/, Da = /^[A-Za-z0-9-]{1,64}$/, Oa = "/open";
+function ka(e) {
+	let t = new URL(Ta).pathname + Oa;
+	if (e !== t && !e.startsWith(`${t}/`)) return null;
+	let [n, r, ...i] = e.slice(t.length + 1).split("/");
+	if (r !== void 0 && i.length === 0) {
+		if (n === "issue" && Ea.test(r)) return {
+			kind: "open",
+			address: `tidepool://issue/${r}`
+		};
+		if (n === "project" && Da.test(r)) return {
+			kind: "open",
+			address: `tidepool://project/${r}`
+		};
+	}
+	return { kind: "incomplete" };
+}
 // packages/core/src/approval/approval.ts
-var Ta = /^[a-z]{20}$/;
-function Ea(e) {
+var Aa = /^[a-z]{20}$/;
+function ja(e) {
 	let t;
 	try {
 		t = new URL(e);
@@ -8210,38 +8262,38 @@ function Ea(e) {
 		return null;
 	}
 	let n = t.pathname.split("/").filter((e) => e !== ""), r = n.lastIndexOf("consent"), i = r > 0 ? n[r - 1] : void 0, a = t.searchParams.get("authorization_id");
-	return i === void 0 || !Ta.test(i) || a === null || a.trim() === "" ? null : {
+	return i === void 0 || !Aa.test(i) || a === null || a.trim() === "" ? null : {
 		projectRef: i,
 		authorizationId: a
 	};
 }
-function Da(e) {
+function Ma(e) {
 	return `https://${e}.supabase.co`;
 }
-function Oa(e) {
-	return `${Da(e)}/functions/v1/tidepool-mcp/config`;
+function Na(e) {
+	return `${Ma(e)}/functions/v1/tidepool-mcp/config`;
 }
-function ka(e) {
+function Pa(e) {
 	try {
 		return new URL(e).host;
 	} catch {
 		return e;
 	}
 }
-var Aa = "This approval link is not complete. Start the connection again from the app that sent you here.", ja = "This Tidepool project does not have its MCP server set up yet, so it cannot be connected.";
-function Ma(e) {
+var Fa = "This approval link is not complete. Start the connection again from the app that sent you here.", Ia = "This Tidepool project does not have its MCP server set up yet, so it cannot be connected.";
+function La(e) {
 	return e instanceof Error && e.message !== "" ? e.message : "Something went wrong. Try again.";
 }
-function Na(e) {
-	let t = Ea(e.href), n = null, r = (t) => e.show({
+function Ra(e) {
+	let t = ja(e.href), n = null, r = (t) => e.show({
 		kind: "problem",
-		message: Ma(t)
+		message: La(t)
 	});
 	return {
 		async start() {
 			if (e.show({ kind: "loading" }), t === null) e.show({
 				kind: "problem",
-				message: Aa
+				message: Fa
 			});
 			else try {
 				let r;
@@ -8250,11 +8302,11 @@ function Na(e) {
 				} catch {
 					e.show({
 						kind: "problem",
-						message: ja
+						message: Ia
 					});
 					return;
 				}
-				if (n = e.connect(Da(t.projectRef), r), !await n.hasSession()) {
+				if (n = e.connect(Ma(t.projectRef), r), !await n.hasSession()) {
 					e.show({ kind: "signIn" });
 					return;
 				}
@@ -8266,7 +8318,7 @@ function Na(e) {
 				e.show({
 					kind: "ask",
 					clientName: i.details.clientName,
-					returnHost: ka(i.details.redirectUri),
+					returnHost: Pa(i.details.redirectUri),
 					email: i.details.email
 				});
 			} catch (e) {
@@ -8292,8 +8344,14 @@ function Na(e) {
 		}
 	};
 }
+// packages/core/approval-page/element.ts
+function $(e) {
+	let t = document.getElementById(e);
+	if (t === null) throw Error(`The page has no #${e}.`);
+	return t;
+}
 // packages/core/approval-page/page.ts
-function Pa(e) {
+function za(e) {
 	return {
 		async hasSession() {
 			let { data: t } = await e.auth.getSession();
@@ -8334,12 +8392,7 @@ function Pa(e) {
 		}
 	};
 }
-function $(e) {
-	let t = document.getElementById(e);
-	if (t === null) throw Error(`The page has no #${e}.`);
-	return t;
-}
-function Fa(e) {
+function Ba(e) {
 	for (let e of [
 		"loading",
 		"sign-in",
@@ -8363,47 +8416,27 @@ function Fa(e) {
 		case "problem": $("problem-text").textContent = e.message, $("problem").hidden = !1;
 	}
 }
-var Ia = Na({
-	href: window.location.href,
-	async publishableKey(e) {
-		let t = await fetch(Oa(e));
-		if (!t.ok) throw Error(`The project's config answered ${t.status}.`);
-		let n = await t.json(), r = typeof n == "object" && n ? Reflect.get(n, "publishableKey") : void 0;
-		if (typeof r != "string" || r === "") throw Error("The project's config has no publishable key.");
-		return r;
-	},
-	connect: (e, t) => Pa(Ca(e, t, { auth: {
-		flowType: "pkce",
-		detectSessionInUrl: !0,
-		persistSession: !0
-	} })),
-	show: Fa,
-	go: (e) => window.location.assign(e)
-});
-$("sign-in-button").addEventListener("click", () => void Ia.signIn()), $("allow-button").addEventListener("click", () => void Ia.answer(!0)), $("deny-button").addEventListener("click", () => void Ia.answer(!1)), Ia.start();
+function Va() {
+	let e = Ra({
+		href: window.location.href,
+		async publishableKey(e) {
+			let t = await fetch(Na(e));
+			if (!t.ok) throw Error(`The project's config answered ${t.status}.`);
+			let n = await t.json(), r = typeof n == "object" && n ? Reflect.get(n, "publishableKey") : void 0;
+			if (typeof r != "string" || r === "") throw Error("The project's config has no publishable key.");
+			return r;
+		},
+		connect: (e, t) => za(Ca(e, t, { auth: {
+			flowType: "pkce",
+			detectSessionInUrl: !0,
+			persistSession: !0
+		} })),
+		show: Ba,
+		go: (e) => window.location.assign(e)
+	});
+	$("sign-in-button").addEventListener("click", () => void e.signIn()), $("allow-button").addEventListener("click", () => void e.answer(!0)), $("deny-button").addEventListener("click", () => void e.answer(!1)), e.start();
+}
+ka(window.location.pathname) === null && Va();
 </script>
-  </head>
-  <body>
-    <main>
-      <section id="loading"><p>Loading…</p></section>
-      <section id="sign-in" hidden>
-        <h1>Sign in to Tidepool</h1>
-        <p>Sign in with the GitHub account you use in Tidepool, and then choose whether to connect.</p>
-        <div class="buttons"><button id="sign-in-button" class="primary" type="button">Sign in with GitHub</button></div>
-      </section>
-      <section id="ask" hidden>
-        <h1>Allow <span id="client-name"></span> to use your Tidepool?</h1>
-        <p>It will read and change your team's issues as <strong id="email"></strong>, under the same rules as the app, and it returns to <strong id="return-host"></strong>.</p>
-        <div class="buttons">
-          <button id="allow-button" class="primary" type="button">Allow</button>
-          <button id="deny-button" type="button">Deny</button>
-        </div>
-      </section>
-      <section id="leaving" hidden><p>Going back…</p></section>
-      <section id="problem" hidden>
-        <h1>This connection can't go on</h1>
-        <p id="problem-text"></p>
-      </section>
-    </main>
   </body>
 </html>
